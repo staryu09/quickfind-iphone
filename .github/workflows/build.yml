@@ -1,0 +1,40 @@
+name: Build Quickfind for iPhone
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the app
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project Quickfind.xcodeproj -target Quickfind -configuration Release \
+            -sdk iphoneos SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee build.log | grep -E "error:|warning:|BUILD"
+
+      - name: Package it
+        run: |
+          mkdir Payload
+          cp -R build/Release-iphoneos/Quickfind.app Payload/
+          zip -qry Quickfind.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Quickfind-iPhone-app
+          path: Quickfind.ipa
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-details
+          path: build.log
+          if-no-files-found: ignore
