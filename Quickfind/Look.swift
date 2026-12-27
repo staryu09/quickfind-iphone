@@ -7,6 +7,30 @@ enum Look {
     static let tile = UIColor(red: 0x2F / 255.0, green: 0x5D / 255.0, blue: 0x70 / 255.0, alpha: 1)
     static let hint = UIColor(white: 0.5, alpha: 1)
     static let faint = UIColor(white: 0.62, alpha: 1)
+
+    /// The magnifying glass from the app icon, for the title bar.
+    @MainActor
+    static func logo(_ side: CGFloat) -> UIImage {
+        let size = CGSize(width: side, height: side)
+        let k = side / 700
+        return UIGraphicsImageRenderer(size: size).image { _ in
+            line.setStroke()
+            let ring = UIBezierPath(ovalIn: CGRect(x: 40 * k, y: 40 * k, width: 470 * k, height: 470 * k))
+            ring.lineWidth = 60 * k
+            ring.stroke()
+            let handle = UIBezierPath()
+            handle.move(to: CGPoint(x: 480 * k, y: 480 * k))
+            handle.addLine(to: CGPoint(x: 640 * k, y: 640 * k))
+            handle.lineWidth = 95 * k
+            handle.lineCapStyle = .round
+            handle.stroke()
+            for (x, y) in [(170, 170), (285, 170), (170, 285), (285, 285)] as [(CGFloat, CGFloat)] {
+                (x == 285 && y == 285 ? line : UIColor.white).setFill()
+                UIBezierPath(roundedRect: CGRect(x: x * k, y: y * k, width: 95 * k, height: 95 * k),
+                             cornerRadius: 24 * k).fill()
+            }
+        }
+    }
 }
 
 final class ResultCell: UITableViewCell {
@@ -43,15 +67,15 @@ final class ResultCell: UITableViewCell {
             contentView.addSubview(view)
         }
         NSLayoutConstraint.activate([
-            picture.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 21),
+            picture.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
             picture.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
-            picture.widthAnchor.constraint(equalToConstant: 36),
-            picture.heightAnchor.constraint(equalToConstant: 36),
-            words.leadingAnchor.constraint(equalTo: picture.trailingAnchor, constant: 17),
+            picture.widthAnchor.constraint(equalToConstant: 35),
+            picture.heightAnchor.constraint(equalToConstant: 35),
+            words.leadingAnchor.constraint(equalTo: picture.trailingAnchor, constant: 16),
             words.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
             words.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
             words.topAnchor.constraint(greaterThanOrEqualTo: contentView.topAnchor, constant: 8),
-            contentView.heightAnchor.constraint(greaterThanOrEqualToConstant: 61),
+            contentView.heightAnchor.constraint(greaterThanOrEqualToConstant: 55),
             divider.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             divider.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
             divider.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),

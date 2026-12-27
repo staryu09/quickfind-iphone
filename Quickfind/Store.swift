@@ -92,6 +92,11 @@ enum Store {
         get { d.bool(forKey: "music") }
         set { d.set(newValue, forKey: "music") }
     }
+    /// Opens ready to type unless switched off.
+    static var keyboardOn: Bool {
+        get { d.object(forKey: "keyboard") as? Bool ?? true }
+        set { d.set(newValue, forKey: "keyboard") }
+    }
     static var limit: Int {
         get { d.object(forKey: "limit") as? Int ?? defaultLimit }
         set { d.set(newValue, forKey: "limit") }

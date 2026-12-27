@@ -3,8 +3,8 @@ import MediaPlayer
 import UIKit
 
 final class SettingsViewController: UITableViewController {
-    private enum Row { case apps, contacts, music, limit, clear, button }
-    private let groups: [[Row]] = [[.apps, .contacts, .music], [.limit, .clear], [.button]]
+    private enum Row { case apps, contacts, music, limit, keyboard, clear, button }
+    private let groups: [[Row]] = [[.apps, .contacts, .music], [.limit, .keyboard, .clear], [.button]]
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -47,6 +47,11 @@ final class SettingsViewController: UITableViewController {
         case .limit:
             content.text = "Number of items shown"
             content.secondaryText = "Up to \(Store.limit)"
+        case .keyboard:
+            content.text = "Show keyboard on opening"
+            content.secondaryText = "When off, tap the search bar to type"
+            cell.selectionStyle = .none
+            cell.accessoryView = toggle(Store.keyboardOn) { on in Store.keyboardOn = on }
         case .clear:
             content.text = "Clear usage history"
             content.secondaryText = "Empties the recently used list"
@@ -72,7 +77,7 @@ final class SettingsViewController: UITableViewController {
         switch groups[indexPath.section][indexPath.row] {
         case .apps:
             navigationController?.pushViewController(AppPickerViewController(style: .insetGrouped), animated: true)
-        case .contacts, .music:
+        case .contacts, .music, .keyboard:
             break
         case .limit:
             askLimit()

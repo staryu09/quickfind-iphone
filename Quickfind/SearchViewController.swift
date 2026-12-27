@@ -3,6 +3,8 @@ import ContactsUI
 import UIKit
 
 final class SearchViewController: UIViewController, UITableViewDataSource, UITableViewDelegate, UITextFieldDelegate {
+    private let logo = UIImageView()
+    private let name = UILabel()
     private let field = UITextField()
     private let clear = UIButton(type: .system)
     private let more = UIButton(type: .system)
@@ -18,11 +20,20 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
+        buildTitleBar()
         buildSearchBar()
         buildList()
         layOut()
         listen()
         refresh()
+    }
+
+    private func buildTitleBar() {
+        logo.image = Look.logo(30)
+        logo.contentMode = .scaleAspectFit
+        name.text = "Quickfind"
+        name.font = UIFont.systemFont(ofSize: 20)
+        name.textColor = .white
     }
 
     private func buildSearchBar() {
@@ -69,7 +80,7 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
         table.backgroundColor = .black
         table.separatorStyle = .none
         table.rowHeight = UITableView.automaticDimension
-        table.estimatedRowHeight = 61
+        table.estimatedRowHeight = 55
         table.keyboardDismissMode = .onDrag
         table.register(ResultCell.self, forCellReuseIdentifier: ResultCell.reuse)
         table.dataSource = self
@@ -83,24 +94,31 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
     private func layOut() {
         let line = UIView()
         line.backgroundColor = Look.line
-        for v in [field, clear, more, line, table, empty] as [UIView] {
+        for v in [logo, name, more, field, clear, line, table, empty] as [UIView] {
             v.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(v)
         }
         let safe = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
-            field.topAnchor.constraint(equalTo: safe.topAnchor),
+            logo.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 20),
+            logo.centerYAnchor.constraint(equalTo: more.centerYAnchor),
+            logo.widthAnchor.constraint(equalToConstant: 30),
+            logo.heightAnchor.constraint(equalToConstant: 30),
+            name.leadingAnchor.constraint(equalTo: logo.trailingAnchor, constant: 12),
+            name.centerYAnchor.constraint(equalTo: more.centerYAnchor),
+            name.trailingAnchor.constraint(equalTo: more.leadingAnchor),
+            more.topAnchor.constraint(equalTo: safe.topAnchor, constant: 2),
+            more.widthAnchor.constraint(equalToConstant: 48),
+            more.heightAnchor.constraint(equalToConstant: 48),
+            more.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
+            field.topAnchor.constraint(equalTo: safe.topAnchor, constant: 52),
             field.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 20),
             field.heightAnchor.constraint(equalToConstant: 60),
             field.trailingAnchor.constraint(equalTo: clear.leadingAnchor),
             clear.centerYAnchor.constraint(equalTo: field.centerYAnchor),
-            clear.widthAnchor.constraint(equalToConstant: 44),
-            clear.heightAnchor.constraint(equalToConstant: 44),
-            clear.trailingAnchor.constraint(equalTo: more.leadingAnchor),
-            more.centerYAnchor.constraint(equalTo: field.centerYAnchor),
-            more.widthAnchor.constraint(equalToConstant: 44),
-            more.heightAnchor.constraint(equalToConstant: 44),
-            more.trailingAnchor.constraint(equalTo: safe.trailingAnchor, constant: -4),
+            clear.widthAnchor.constraint(equalToConstant: 48),
+            clear.heightAnchor.constraint(equalToConstant: 48),
+            clear.trailingAnchor.constraint(equalTo: safe.trailingAnchor),
             line.topAnchor.constraint(equalTo: field.bottomAnchor),
             line.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             line.trailingAnchor.constraint(equalTo: view.trailingAnchor),
@@ -119,6 +137,7 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
         on(UIApplication.didEnterBackgroundNotification) { me in
             me.field.text = ""
             me.refresh()
+            if !Store.keyboardOn { me.view.endEditing(true) }
         }
         on(UIApplication.didBecomeActiveNotification) { me in
             me.reload()
@@ -160,7 +179,7 @@ final class SearchViewController: UIViewController, UITableViewDataSource, UITab
     }
 
     private func focus() {
-        if navigationController?.topViewController === self && presentedViewController == nil {
+        if Store.keyboardOn && navigationController?.topViewController === self && presentedViewController == nil {
             field.becomeFirstResponder()
         }
     }
