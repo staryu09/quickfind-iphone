@@ -5,6 +5,9 @@ enum Notices {
     static let expiryID = "expiry"
 
     static func askPermission() {
+        #if DEBUG
+        if Demo.screen != nil { return }
+        #endif
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in
             scheduleExpiry()
         }

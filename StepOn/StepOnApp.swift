@@ -7,17 +7,35 @@ struct StepOnApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(delegate.store)
-                .environment(delegate.link)
-                .tint(Theme.accent)
+            #if DEBUG
+            if Demo.screen != nil {
+                Demo.view
+                    .environment(Demo.store)
+                    .environment(Demo.diary)
+                    .environment(delegate.link)
+                    .tint(Theme.accent)
+            } else {
+                root
+            }
+            #else
+            root
+            #endif
         }
+    }
+
+    private var root: some View {
+        RootView()
+            .environment(delegate.store)
+            .environment(delegate.diary)
+            .environment(delegate.link)
+            .tint(Theme.accent)
     }
 }
 
 /// Owns everything that has to work when iOS starts the app in the background with no screen.
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     let store = ReadingStore()
+    let diary = DiaryStore()
     let link = ScaleLink()
 
     func application(_ application: UIApplication,

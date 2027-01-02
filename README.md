@@ -1,6 +1,6 @@
 # Step On
 
-Saves your weight on the iPhone each time you step on a Renpho ES-26M. Needs iOS 17 or later. Weights stay on the phone.
+Saves your weight on the iPhone each time you step on a Renpho ES-26M, and keeps a food diary. Needs iOS 17 or later. Estimating calories from food photos needs iOS 27 and Apple Intelligence. Weights and photos stay on the phone.
 
 ## Install from Windows
 
@@ -14,4 +14,4 @@ If the build has a red cross, download **build-details** and send `build.log` to
 ## Keep it working
 
 - Leave Step On in the app switcher. Swiping it closed stops iOS waking it.
-- On a free Apple Account it must be refreshed every 7 days. The app warns you a day ahead. Never delete it to refresh it, because that deletes your weights.
+- On a free Apple Account it must be refreshed every 7 days. The app warns you a day ahead. Never delete it to refresh it, because that deletes the weights and the diary.

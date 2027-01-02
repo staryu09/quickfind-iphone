@@ -4,7 +4,15 @@ struct RootView: View {
     @Environment(ScaleLink.self) private var link
 
     var body: some View {
-        if link.scaleID == nil { FindView() } else { HomeView() }
+        TabView {
+            Group {
+                if link.scaleID == nil { FindView() } else { HomeView() }
+            }
+            .tabItem { Label("Weight", systemImage: "scalemass") }
+
+            DiaryView()
+                .tabItem { Label("Diary", systemImage: "calendar") }
+        }
     }
 }
 

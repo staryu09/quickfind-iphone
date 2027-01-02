@@ -12,6 +12,7 @@
 	<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSRequiresIPhoneOS</key><true/>
+	<key>NSCameraUsageDescription</key><string>Step On uses the camera to add food and treadmill photos to your diary.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key><string>Step On listens for your scale so it can save your weight, even when the app is not open.</string>
 	<key>UIBackgroundModes</key>
 	<array><string>bluetooth-central</string></array>
