@@ -26,7 +26,7 @@ jobs:
 
   full-2:
     needs: full-1
-    if: ${{ always() && (needs.full-1.result == 'failure' || needs.full-1.result == 'cancelled') }}
+    if: ${{ always() && needs.full-1.result != 'success' && needs.full-1.result != 'skipped' }}
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -36,7 +36,7 @@ jobs:
 
   full-3:
     needs: full-2
-    if: ${{ always() && (needs.full-2.result == 'failure' || needs.full-2.result == 'cancelled') }}
+    if: ${{ always() && needs.full-2.result != 'success' && needs.full-2.result != 'skipped' }}
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -46,7 +46,7 @@ jobs:
 
   full-4:
     needs: full-3
-    if: ${{ always() && (needs.full-3.result == 'failure' || needs.full-3.result == 'cancelled') }}
+    if: ${{ always() && needs.full-3.result != 'success' && needs.full-3.result != 'skipped' }}
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
@@ -56,7 +56,7 @@ jobs:
 
   full-5:
     needs: full-4
-    if: ${{ always() && (needs.full-4.result == 'failure' || needs.full-4.result == 'cancelled') }}
+    if: ${{ always() && needs.full-4.result != 'success' && needs.full-4.result != 'skipped' }}
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
