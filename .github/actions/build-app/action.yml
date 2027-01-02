@@ -1,0 +1,43 @@
+name: Build Step On
+description: Builds the app and uploads it, ready for Sideloadly
+inputs:
+  name: { required: true, description: Name of the download }
+  conditions: { required: true, description: PHOTO_ESTIMATES for the full app }
+runs:
+  using: composite
+  steps:
+    - name: Build the app
+      shell: bash
+      run: |
+        set -o pipefail
+        xcodebuild -version
+        xcodebuild -project StepOn.xcodeproj -target StepOn -configuration Release \
+          -sdk iphoneos SYMROOT="$PWD/build" \
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS=${{ inputs.conditions }} \
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+          build | tee build.log | grep -E "error:|warning:|BUILD"
+
+    - name: Show what went wrong
+      if: failure()
+      shell: bash
+      run: grep -E "error:" build.log | sort -u | head -8 | sed -E 's/^[^ ]*StepOn\//::error::/'
+
+    - name: Package it
+      shell: bash
+      run: |
+        mkdir Payload
+        cp -R build/Release-iphoneos/StepOn.app Payload/
+        zip -qry StepOn.ipa Payload
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.name }}
+        path: StepOn.ipa
+        if-no-files-found: error
+
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: build-details-${{ github.job }}
+        path: build.log
+        if-no-files-found: ignore

@@ -102,7 +102,6 @@ struct DayCell: View {
             .overlay {
                 if isToday { RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.accent, lineWidth: 2) }
             }
-            .opacity(date > .now ? 0.5 : 1)
             .contentShape(.rect)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label(day))

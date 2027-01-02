@@ -5,54 +5,61 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # The full app. Needs Apple's iOS 27 tools, and GitHub can be slow to find a free machine.
-          - runner: xcode-27
-            name: StepOn-iPhone-app
-            conditions: PHOTO_ESTIMATES
-          # The same app without calorie estimates from photos. Starts quickly.
-          - runner: macos-26-intel
-            name: StepOn-without-photo-estimates
-            conditions: BASIC
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.runner }}
+  # The same app without calorie estimates from photos. Starts quickly.
+  basic:
+    runs-on: macos-26-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/build-app
+        with: { name: StepOn-without-photo-estimates, conditions: BASIC }
 
-      - name: Build the app
-        run: |
-          set -o pipefail
-          xcodebuild -version
-          xcodebuild -project StepOn.xcodeproj -target StepOn -configuration Release \
-            -sdk iphoneos SYMROOT="$PWD/build" \
-            SWIFT_ACTIVE_COMPILATION_CONDITIONS=${{ matrix.conditions }} \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            build | tee build.log | grep -E "error:|warning:|BUILD"
+  # The full app. Needs Apple's iOS 27 tools. GitHub sometimes has no free machine with them
+  # and gives up after 15 minutes, so this tries again up to five times.
+  full-1:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build-app
+        with: { name: StepOn-iPhone-app, conditions: PHOTO_ESTIMATES }
 
-      - name: Show what went wrong
-        if: failure()
-        run: grep -E "error:" build.log | sort -u | head -8 | sed -E 's/^[^ ]*StepOn\//::error::/'
+  full-2:
+    needs: full-1
+    if: ${{ always() && (needs.full-1.result == 'failure' || needs.full-1.result == 'cancelled') }}
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build-app
+        with: { name: StepOn-iPhone-app, conditions: PHOTO_ESTIMATES }
 
-      - name: Package it
-        run: |
-          mkdir Payload
-          cp -R build/Release-iphoneos/StepOn.app Payload/
-          zip -qry StepOn.ipa Payload
+  full-3:
+    needs: full-2
+    if: ${{ always() && (needs.full-2.result == 'failure' || needs.full-2.result == 'cancelled') }}
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build-app
+        with: { name: StepOn-iPhone-app, conditions: PHOTO_ESTIMATES }
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.name }}
-          path: StepOn.ipa
-          if-no-files-found: error
+  full-4:
+    needs: full-3
+    if: ${{ always() && (needs.full-3.result == 'failure' || needs.full-3.result == 'cancelled') }}
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build-app
+        with: { name: StepOn-iPhone-app, conditions: PHOTO_ESTIMATES }
 
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: build-details-${{ matrix.runner }}
-          path: build.log
-          if-no-files-found: ignore
+  full-5:
+    needs: full-4
+    if: ${{ always() && (needs.full-4.result == 'failure' || needs.full-4.result == 'cancelled') }}
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/build-app
+        with: { name: StepOn-iPhone-app, conditions: PHOTO_ESTIMATES }

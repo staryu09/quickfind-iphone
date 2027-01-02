@@ -3,7 +3,6 @@ import CoreGraphics
 #endif
 import Foundation
 #if canImport(Vision)
-import CoreImage.CIFilterBuiltins
 import Vision
 #endif
 
@@ -76,51 +75,7 @@ enum TreadmillReader {
     }
 
     #if canImport(Vision)
-    static func calories(in image: CGImage) -> Int? {
-        let pieces = pieces(in: image)
-        if let found = calories(in: pieces) { return found }
-        // Glowing segment digits often run together or get missed, so look again right beside the word.
-        for label in labels(in: pieces) {
-            if let found = closeLook(at: label, among: pieces, in: image).first { return found }
-        }
-        return nil
-    }
-
-    /// Reads just the space above and below a label, several ways, most agreed answer first.
-    static func closeLook(at label: Piece, among pieces: [Piece], in image: CGImage) -> [Int] {
-        // Stop halfway to the next label on the same row, so the neighbouring number stays out.
-        let row = pieces.filter { $0.text.contains(where: \.isLetter) && abs($0.box.midY - label.box.midY) < label.box.height * 1.5 }
-        let before = row.map(\.box.midX).filter { $0 < label.box.minX }.max()
-        let after = row.map(\.box.midX).filter { $0 > label.box.maxX }.min()
-        let left = before.map { ($0 + label.box.midX) / 2 } ?? label.box.minX - label.box.width
-        let right = after.map { ($0 + label.box.midX) / 2 } ?? label.box.maxX + label.box.width
-        let tall = label.box.height * 6
-
-        let whole = CIImage(cgImage: image)
-        let context = CIContext()
-        var votes: [Int: Int] = [:]
-        for bottom in [label.box.minY - tall, label.box.maxY] {
-            let area = CGRect(x: left, y: bottom, width: right - left, height: tall).intersection(whole.extent)
-            guard area.width > 20, area.height > 20 else { continue }
-            let crop = whole.cropped(to: area)
-            for thickness in [0, 0.15, 0.3, 0.45] as [CGFloat] {
-                var look = crop
-                if thickness > 0 {
-                    // Spreads the lit segments until the gaps between them close.
-                    let spread = CIFilter.morphologyMaximum()
-                    spread.inputImage = crop.applyingFilter("CIMaximumComponent")
-                    spread.radius = Float(label.box.height * thickness)
-                    look = (spread.outputImage ?? crop).applyingGaussianBlur(sigma: label.box.height * 0.08).cropped(to: area)
-                }
-                guard let picture = context.createCGImage(look, from: area) else { continue }
-                for piece in self.pieces(in: picture) {
-                    let text = piece.text.replacingOccurrences(of: " ", with: "")
-                    if text.allSatisfy(\.isNumber), let value = Int(text), (1...3000).contains(value) { votes[value, default: 0] += 1 }
-                }
-            }
-        }
-        return votes.sorted { ($0.value, $0.key) > ($1.value, $1.key) }.map(\.key)
-    }
+    static func calories(in image: CGImage) -> Int? { calories(in: pieces(in: image)) }
 
     static func pieces(in image: CGImage) -> [Piece] {
         let request = VNRecognizeTextRequest()
