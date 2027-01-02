@@ -6,7 +6,7 @@ permissions:
   contents: write
 jobs:
   check:
-    runs-on: xcode-27
+    runs-on: macos-26-intel
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +19,7 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project StepOn.xcodeproj -target StepOn -configuration Debug -sdk iphonesimulator \
-            SYMROOT="$PWD/simbuild" ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|warning:|BUILD" | tee previews/build.txt
+            SYMROOT="$PWD/simbuild" ARCHS=x86_64 SWIFT_ACTIVE_COMPILATION_CONDITIONS="DEBUG" CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|warning:|BUILD" | tee previews/build.txt
           xcrun simctl list devices available | grep iPhone | head -20 > previews/devices.txt
           ID=$(xcrun simctl list devices available | grep -E 'iPhone 1[678] Pro \(' | head -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null

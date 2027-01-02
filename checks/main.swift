@@ -1,7 +1,5 @@
 import Foundation
-import FoundationModels
 import ImageIO
-print("::notice title=model::\(SystemLanguageModel.default.availability)")
 for path in CommandLine.arguments.dropFirst() {
     let url = URL(fileURLWithPath: path), name = url.deletingPathExtension().lastPathComponent
     guard let s = CGImageSourceCreateWithURL(url as CFURL, nil), let image = CGImageSourceCreateImageAtIndex(s, 0, nil) else { continue }

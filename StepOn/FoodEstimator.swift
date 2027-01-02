@@ -1,8 +1,11 @@
 import CoreGraphics
 import Foundation
+#if PHOTO_ESTIMATES
 import FoundationModels
+#endif
 
 /// Estimates calories from a photo with the model built into the iPhone. Nothing leaves the phone.
+/// Needs Apple's iOS 27 tools to build, so the build recipe turns PHOTO_ESTIMATES on where it has them.
 enum FoodEstimator {
     struct Guess {
         let name: String
@@ -10,6 +13,10 @@ enum FoodEstimator {
         let calories: Int
     }
 
+    #if !PHOTO_ESTIMATES
+    static let problem: String? = "This version cannot estimate calories from photos. You can type them in."
+    static func estimate(_ image: CGImage, hint: String = "") async -> Guess? { nil }
+    #else
     /// Why estimates cannot be made on this phone at the moment, or nil if they can.
     static var problem: String? {
         guard #available(iOS 27, *) else {
@@ -78,4 +85,5 @@ enum FoodEstimator {
         @Guide(description: "Kilocalories in that portion")
         var calories: Int
     }
+    #endif
 }
