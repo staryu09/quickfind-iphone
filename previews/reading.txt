@@ -1,7 +1,0 @@
-MISS led1_312 got nothing from 32:15312 | TIME | CALORIES | 3.42 | DISTANCE
-MISS led2_205 got nothing from TIME | CALORIES | 32:15.205 | DISTANCE | 3.42
-MISS led3_78 got nothing from 32:15 | TIME | CALORIES | 3.42 | DISTANCE
-MISS led4_461 got nothing from TIME | CALORIES | 72:15 46 1 | DISTANCE | 3.42
-ok screen1_287 got 287 from TIME | 32:15 | SPEED | 6.4 | DISTANCE | 3.42 | INCLINE | 2.0 | CALORIES | 287 | HEART RATE | 141
-ok screen2_96 got 96 from TIME | 32:15 | SPEED | 6.4 | DISTANCE | 3.42 | INCLINE | 2.0 | CALORIES | 96 | HEART RATE | 141
-MISS summary_418 got nothing from Workout Summary | Total time | 45:00 | Distance | 4.85 km | Total calories | 418 kcal | Avg speed | 6.5 km/h | Avg heart rate | 138

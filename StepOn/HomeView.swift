@@ -157,7 +157,8 @@ struct HeldCard: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             HStack {
-                Button("Keep it") { store.accept(reading) }.buttonStyle(.borderedProminent)
+                Button { store.accept(reading) } label: { Text("Keep it").foregroundStyle(Theme.onAccent) }
+                    .buttonStyle(.borderedProminent)
                 Button("Discard") { store.delete(reading) }.buttonStyle(.bordered)
             }
         }

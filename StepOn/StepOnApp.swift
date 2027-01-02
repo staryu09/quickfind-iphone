@@ -62,6 +62,11 @@ enum Theme {
     })
 }
 
+extension Theme {
+    /// Text on an accent button: white in light mode, black on the paler accent in dark mode.
+    static let onAccent = Color(uiColor: .systemBackground)
+}
+
 /// "82.4", always one decimal, the way the scale shows it.
 func kilos(_ kg: Double) -> String { kg.formatted(.number.precision(.fractionLength(1))) }
 

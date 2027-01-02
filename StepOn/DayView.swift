@@ -112,7 +112,7 @@ struct DayView: View {
         guard let image = PhotoFile.save(data, to: diary.photo(workout.id)) else { photoFailed = true; return }
         Task {
             workout.calories = await Task.detached {
-                TreadmillReader.calories(in: TreadmillReader.pieces(in: image))
+                TreadmillReader.calories(in: image)
             }.value
             diary.save(workout, on: key)
             // Always shown for checking, because a screen can be misread.

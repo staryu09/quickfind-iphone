@@ -45,13 +45,13 @@ struct FindView: View {
             Spacer()
 
             if link.phase == .notAllowed {
-                Link(destination: URL(string: UIApplication.openSettingsURLString)!) { wide("Open Settings") }
+                Link(destination: URL(string: UIApplication.openSettingsURLString)!) { wide("Open Settings").foregroundStyle(Theme.onAccent) }
                     .buttonStyle(.borderedProminent)
             } else if searching {
                 Button { link.stopSearch() } label: { wide("Stop searching") }
                     .buttonStyle(.bordered)
             } else {
-                Button { link.search() } label: { wide("Find my scale") }
+                Button { link.search() } label: { wide("Find my scale").foregroundStyle(Theme.onAccent) }
                     .buttonStyle(.borderedProminent)
             }
         }

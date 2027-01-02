@@ -47,7 +47,7 @@ struct DiaryView: View {
                     }
 
                     NavigationLink(value: DayKey(.now)) {
-                        Text("Open today").font(.headline).frame(maxWidth: .infinity)
+                        Text("Open today").font(.headline).foregroundStyle(Theme.onAccent).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
