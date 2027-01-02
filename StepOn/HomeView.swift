@@ -4,10 +4,13 @@ import SwiftUI
 struct HomeView: View {
     @Environment(ReadingStore.self) private var store
     @Environment(ScaleLink.self) private var link
+    @Environment(\.scenePhase) private var scenePhase
     @State private var showingScale = false
+    @State private var tip = ""
+    @State private var needsTip = true
 
     private var live: Double? {
-        if case .weighing(let kg) = link.phase { return kg }
+        if case .weighing(let kg) = link.phase, store.counts(kg) { return kg }
         return nil
     }
 
@@ -15,9 +18,14 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 32) {
+                    countdown
                     readout
+                    if !tip.isEmpty { tipCard }
                     ForEach(store.waiting) { HeldCard(reading: $0) }
-                    if store.mine.count > 1 { TrendChart() }
+                    if store.mine.count > 1 {
+                        LostTable()
+                        TrendChart()
+                    }
                     if !store.mine.isEmpty { recent }
                 }
                 .padding(.horizontal, 20)
@@ -31,7 +39,41 @@ struct HomeView: View {
             .sheet(isPresented: $showingScale) { ScaleView() }
             .sensoryFeedback(.success, trigger: store.all.count) { old, new in new > old }
             .task { Notices.askPermission() }
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                // A new tip each time the app is opened, but not when Control Center is pulled down.
+                if phase == .background { needsTip = true }
+                if phase == .active, needsTip {
+                    tip = Tips.next()
+                    needsTip = false
+                }
+            }
         }
+    }
+
+    // MARK: Countdown and tip
+
+    @ViewBuilder private var countdown: some View {
+        if let days = Wedding.daysToGo() {
+            let unit = days == 1 ? "day" : "days"
+            let title = days == 0 ? "Today is our wedding day" : "\(days) \(unit) until our wedding"
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.title2.bold())
+                    .foregroundStyle(Theme.accent)
+                Text(Wedding.date.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private var tipCard: some View {
+        Text(tip)
+            .font(.title3)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+            .background(Color(uiColor: .secondarySystemBackground), in: .rect(cornerRadius: 16))
     }
 
     // MARK: The number
@@ -125,6 +167,40 @@ struct HeldCard: View {
     }
 }
 
+/// What has been lost over each period, counting back from the latest weigh-in.
+struct LostTable: View {
+    @Environment(ReadingStore.self) private var store
+
+    private let periods: [(name: String, days: Double?)] = [
+        ("7 days", 7), ("30 days", 30), ("90 days", 90), ("All time", nil),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Weight trend").font(.headline).padding(.bottom, 4)
+            ForEach(periods, id: \.name) { period in
+                HStack {
+                    Text(period.name)
+                    Spacer()
+                    Text(text(store.lost(days: period.days)))
+                        .monospacedDigit()
+                        .fontWeight(.medium)
+                        .foregroundStyle(store.lost(days: period.days) == nil ? Color.secondary : Color.primary)
+                }
+                .padding(.vertical, 12)
+                .accessibilityElement(children: .combine)
+                Divider()
+            }
+        }
+    }
+
+    private func text(_ lost: Double?) -> String {
+        guard let lost else { return "Not enough weigh-ins yet" }
+        if abs(lost) < 0.05 { return "No change" }
+        return "\(kilos(abs(lost))) kg \(lost > 0 ? "lost" : "gained")"
+    }
+}
+
 struct TrendChart: View {
     enum Span: String, CaseIterable, Identifiable {
         case month = "1 month", quarter = "3 months", year = "1 year", all = "All"
@@ -187,8 +263,6 @@ struct TrendChart: View {
     }
 
     private func summary(_ average: Double) -> String {
-        let text = "7-day average \(kilos(average)) kg"
-        guard let month = store.monthChange else { return text }
-        return "\(text), \(change(month)) over a month"
+        "7-day average \(kilos(average)) kg"
     }
 }

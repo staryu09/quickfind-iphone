@@ -15,6 +15,8 @@ final class ReadingStore {
         case saved(Reading, previous: Reading?)
         case held(Reading)
         case duplicate
+        /// Above the maximum, so it belongs to someone else. Nothing is kept.
+        case ignored
     }
 
     /// Oldest first.
@@ -25,11 +27,18 @@ final class ReadingStore {
         didSet { UserDefaults.standard.set(limit, forKey: "limit") }
     }
 
+    /// Weights above this belong to someone else and are never saved or shown.
+    var maximum: Double {
+        didSet { UserDefaults.standard.set(maximum, forKey: "maximum") }
+    }
+
     @ObservationIgnored private let file: URL
 
     init(folder: URL = .applicationSupportDirectory) {
         let saved = UserDefaults.standard.double(forKey: "limit")
         limit = saved > 0 ? saved : 5
+        let top = UserDefaults.standard.double(forKey: "maximum")
+        maximum = top > 0 ? top : 71
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         file = folder.appending(path: "readings.json")
         guard let data = try? Data(contentsOf: file) else { return }
@@ -42,10 +51,14 @@ final class ReadingStore {
         }
     }
 
-    var mine: [Reading] { all.filter { !$0.held } }
-    var waiting: [Reading] { all.filter(\.held) }
+    var mine: [Reading] { all.filter { !$0.held && counts($0.kg) } }
+    var waiting: [Reading] { all.filter { $0.held && counts($0.kg) } }
+
+    /// Compared to one decimal, so a weight shown as the maximum still counts.
+    func counts(_ kg: Double) -> Bool { (kg * 10).rounded() <= (maximum * 10).rounded() }
 
     func add(kg: Double, at date: Date = .now) -> Outcome {
+        guard counts(kg) else { return .ignored }
         // The scale can reconnect before it sleeps and repeat the weight it just sent.
         if let last = all.last, abs(last.kg - kg) < 0.001, date.timeIntervalSince(last.date) < 120 {
             return .duplicate
@@ -93,14 +106,17 @@ final class ReadingStore {
         }
     }
 
-    /// How the seven-day average has moved over about a month, once there is a month to compare.
-    var monthChange: Double? {
-        let t = trend
-        guard let last = t.last,
-              let then = t.last(where: { last.date.timeIntervalSince($0.date) >= 28 * 86_400 }),
-              last.date.timeIntervalSince(then.date) <= 45 * 86_400
-        else { return nil }
-        return last.kg - then.kg
+    /// Kilograms lost over about this many days, or since the first weigh-in when `days` is nil.
+    /// Negative means gained. Nil until there is a weigh-in close enough to that long ago.
+    func lost(days: Double?) -> Double? {
+        let list = mine
+        guard let last = list.last, list.count > 1 else { return nil }
+        guard let days else { return list[0].kg - last.kg }
+        let target = last.date.addingTimeInterval(-days * 86_400)
+        func gap(_ r: Reading) -> Double { abs(r.date.timeIntervalSince(target)) / 86_400 }
+        guard let then = list.dropLast().min(by: { gap($0) < gap($1) }) else { return nil }
+        // Two days either side of a week ago, and a little more for the longer spans.
+        return gap(then) <= max(2, days / 9) ? then.kg - last.kg : nil
     }
 
     var csv: String {

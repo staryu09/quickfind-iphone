@@ -19,7 +19,7 @@ enum Notices {
         case .held(let reading):
             content.title = "Was that you?"
             content.body = "\(kilos(reading.kg)) kg is a long way from your last weight. Open Step On to keep or discard it."
-        case .duplicate:
+        case .duplicate, .ignored:
             return
         }
         UNUserNotificationCenter.current()
@@ -46,7 +46,7 @@ enum Notices {
         guard wait > 0 else { return }
         let content = UNMutableNotificationContent()
         content.title = "Step On stops working tomorrow"
-        content.body = "Refresh it with Sideloadly on your PC to keep recording. Your weights stay put."
+        content.body = "Refresh it with Sideloadly on the PC to keep recording. Your weights stay put."
         content.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(
             identifier: expiryID, content: content,

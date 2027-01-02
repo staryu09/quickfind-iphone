@@ -20,6 +20,12 @@ struct ScaleView: View {
                 }
 
                 Section {
+                    Stepper("Only save \(store.maximum.formatted()) kg and below", value: $store.maximum, in: 30...180, step: 0.5)
+                } footer: {
+                    Text("Anything heavier is treated as someone else and is not added to your weigh-ins.")
+                }
+
+                Section {
                     Stepper("Ask if more than \(store.limit.formatted()) kg different", value: $store.limit, in: 1...20, step: 1)
                 } footer: {
                     Text("A weight this far from your last one may be someone else, so Step On asks before counting it.")
